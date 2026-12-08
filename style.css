@@ -1,0 +1,151 @@
+/* =========================================
+   1. 色の管理（ここを変えるとサイト全体の色が変わります）
+========================================= */
+:root {
+  --bg-main: #ffffff;          /* メイン背景：白 */
+  --bg-sub: #f7f8f9;           /* カードや区切り用の薄いグレー */
+  --text-main: #222222;        /* 基本の文字色：目に優しい濃いグレー */
+  --text-sub: #666666;         /* 補足・説明文用の薄いグレー */
+  --accent-color: #2e7d32;     /* アクセントカラー（荒川区の緑イメージ） */
+  --border-color: #e5e7eb;     /* 枠線や区切り線 */
+}
+
+/* =========================================
+   2. リセット・基本設定
+========================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-color);
+}
+
+/* =========================================
+   3. 共通レイアウト
+========================================= */
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section {
+  padding: 64px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.section-title {
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+  padding-left: 12px;
+  border-left: 4px solid var(--accent-color);
+}
+
+.sub-text {
+  color: var(--text-sub);
+  font-size: 0.95rem;
+}
+
+/* =========================================
+   4. ヘッダー・ヒーロー・フッター
+========================================= */
+.site-header {
+  background-color: var(--bg-main);
+  border-bottom: 1px solid var(--border-color);
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.site-logo {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.site-nav ul {
+  display: flex;
+  list-style: none;
+  gap: 24px;
+  font-size: 0.95rem;
+}
+
+.hero {
+  padding: 80px 0;
+  text-align: center;
+}
+
+.hero h2 {
+  font-size: 2rem;
+  margin-bottom: 16px;
+}
+
+.site-footer {
+  padding: 32px 0;
+  text-align: center;
+  border-top: 1px solid var(--border-color);
+}
+
+/* =========================================
+   5. カードの土台（レスポンシブ対応）
+========================================= */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  background-color: var(--bg-sub);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.card h4 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
+/* スマホ向けの微調整 */
+@media (max-width: 600px) {
+  .header-inner {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hero h2 {
+    font-size: 1.5rem;
+  }
+}
