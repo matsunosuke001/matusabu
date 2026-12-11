@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>荒川区の魅力紹介サイト｜下町の暖かさと新しさが共存した町</title>
+  <title>荒川区の魅力紹介サイト｜下町の温かさと新しさが共存した町</title>
   <meta name="description" content="都電荒川線（東京さくらトラム）、あらかわ遊園、日暮里繊維街、レトロ商店街や水辺の公園など、荒川区の魅力を紹介するガイドサイトです。">
 
-  <!-- SNS共有用 OGPメタタグ（GitHub Pages公開時にご自身のURL・画像パスへ変更してください） -->
-  <meta property="og:title" content="荒川区の魅力紹介サイト｜下町の暖かさと新しさが共存した町">
+  <!-- SNS共有用 OGPメタタグ -->
+  <meta property="og:title" content="荒川区の魅力紹介サイト｜下町の温かさと新しさが共存した町">
   <meta property="og:description" content="都電荒川線や商店街、自然豊かな公園など、荒川区のおすすめスポット・散策マップをまとめて紹介！">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://example.github.io/arakawa-site/">
-  <meta property="og:image" content="https://example.github.io/arakawa-site/images/ogp.webp">
+  <meta property="og:url" content="https://matsunosuke001.github.io/matusabu/">
+  <meta property="og:image" content="https://matsunosuke001.github.io/matusabu/images/ogp.webp">
   <meta name="twitter:card" content="summary_large_image">
 
   <!-- インラインSVGファビコン（さくらトラム風アイコン） -->
@@ -72,6 +72,11 @@
     ========================================= */
     html {
       scroll-behavior: smooth;
+    }
+
+    /* 固定ヘッダー＋都電バーで見出しが隠れないように調整 */
+    section[id] {
+      scroll-margin-top: 90px;
     }
 
     body {
@@ -305,6 +310,24 @@
 
     [data-theme="dark"] .leaflet-tile-pane {
       filter: brightness(0.84) contrast(1.06);
+    }
+
+    /* =========================================
+       8. モーション酔いへの配慮
+    ========================================= */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .marquee-row.forward,
+      .marquee-row.reverse {
+        animation: none;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
     }
   </style>
 </head>
@@ -812,7 +835,7 @@
         station: "都電荒川線「荒川二丁目」徒歩1分",
         shortDesc: "白鳥の池や昆虫観察園、交通園まで揃う緑豊かな区立公園。",
         description: "三河島水再生センターの人工地盤上に整備された、緑あふれる区立公園。<br>園内には白鳥が優雅に泳ぐ池や、子どもたちが自転車のルールを学べる交通園、昆虫観察園、アスレチック広場があり、四季折々の自然を身近に感じられます。",
-        points: 
+        points: [
           "都電「荒川二丁目」停留場からすぐの好アクセス",
           "白鳥の池やせせらぎなど、水辺の生き物を観察できる",
           "子ども向けの交通園や遊具が充実しています"
@@ -1071,7 +1094,8 @@
         : "background-color: var(--accent-green-soft); color: var(--accent-green);";
       modalStation.textContent = spot.station;
       modalTitle.textContent = spot.name;
-      modalDesc.textContent = spot.description;
+      // <br>タグによる改行を反映するため innerHTML を使用
+      modalDesc.innerHTML = spot.description;
       modalPoints.innerHTML = spot.points.map(p => `<li>${p}</li>`).join("");
       modalGmapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name + " 荒川区")}`;
 
