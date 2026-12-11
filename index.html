@@ -1,76 +1,1288 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>荒川区の魅力紹介</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
+  <title>荒川区の魅力発見ガイド｜下町の温かさと新しい魅力が交差するまち</title>
+  <meta name="description" content="都電荒川線（東京さくらトラム）、あらかわ遊園、日暮里繊維街、レトロ商店街や水辺の公園など、荒川区の魅力をインタラクティブに紹介するガイドサイトです。">
 
-  <!-- ヘッダー -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <h1 class="site-logo"><a href="#">荒川区の魅力</a></h1>
-      <nav class="site-nav">
-        <ul>
-          <li><a href="#about">荒川区について</a></li>
-          <li><a href="#spots">おすすめスポット</a></li>
-          <li><a href="#access">アクセス</a></li>
-        </ul>
+  <!-- SNSシェア用 OGPメタタグ（公開時にご自身のURL・画像パスへ書き換えてください） -->
+  <meta property="og:title" content="荒川区の魅力発見ガイド｜下町の温かさと新しい魅力が交差するまち">
+  <meta property="og:description" content="都電荒川線や商店街、自然豊かな公園など、荒川区のおすすめスポット・モデルコース・散策マップをまとめて紹介！">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.github.io/arakawa-site/">
+  <meta property="og:image" content="https://example.github.io/arakawa-site/images/ogp.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- インラインSVGファビコン（さくらトラム風アイコン） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232e7d32'/%3E%3Crect x='12' y='18' width='40' height='26' rx='6' fill='%23ffffff'/%3E%3Crect x='12' y='32' width='40' height='6' fill='%23d84b7e'/%3E%3Crect x='17' y='22' width='12' height='8' rx='2' fill='%23a5d6a7'/%3E%3Crect x='35' y='22' width='12' height='8' rx='2' fill='%23a5d6a7'/%3E%3Ccircle cx='20' cy='46' r='4' fill='%23222222'/%3E%3Ccircle cx='44' cy='46' r='4' fill='%23222222'/%3E%3C/svg%3E">
+
+  <!-- Google Fonts: Zen Kaku Gothic New -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet.js (散策マップ用) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <style>
+    /* =========================================
+       1. CSS変数（ライト／ダークモード一括管理）
+    ========================================= */
+    :root {
+      --bg-main: #ffffff;
+      --bg-sub: #f7f8f9;
+      --bg-card: #ffffff;
+      --text-main: #222222;
+      --text-sub: #666666;
+      --accent-green: #2e7d32;
+      --accent-green-soft: rgba(46, 125, 50, 0.1);
+      --accent-pink: #d84b7e;
+      --accent-pink-soft: rgba(216, 75, 126, 0.12);
+      --border-color: #e5e7eb;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.08);
+      --header-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #121517;
+      --bg-sub: #1a1f23;
+      --bg-card: #1e2429;
+      --text-main: #f3f4f6;
+      --text-sub: #9ca3af;
+      --accent-green: #52b765;
+      --accent-green-soft: rgba(82, 183, 101, 0.16);
+      --accent-pink: #f06292;
+      --accent-pink-soft: rgba(240, 98, 146, 0.18);
+      --border-color: #2c333a;
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.45);
+      --header-bg: rgba(18, 21, 23, 0.88);
+    }
+
+    /* =========================================
+       2. ベーススタイル
+    ========================================= */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    .text-sub { color: var(--text-sub); }
+    .bg-sub { background-color: var(--bg-sub); }
+    .bg-card { background-color: var(--bg-card); }
+    .border-theme { border-color: var(--border-color); }
+    .text-accent-green { color: var(--accent-green); }
+    .text-accent-pink { color: var(--accent-pink); }
+
+    /* =========================================
+       3. ヘッダー & 都電スクロール進捗バー
+    ========================================= */
+    .site-header {
+      background-color: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .tram-track {
+      position: relative;
+      height: 22px;
+      background: linear-gradient(to bottom, transparent 15px, var(--border-color) 15px, var(--border-color) 17px, transparent 17px);
+      overflow: hidden;
+    }
+
+    .tram-progress-line {
+      position: absolute;
+      left: 0;
+      top: 15px;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-pink));
+    }
+
+    .tram-icon-wrap {
+      position: absolute;
+      top: 1px;
+      left: 0%;
+      transform: translateX(-50%);
+      transition: left 0.08s linear;
+      pointer-events: none;
+    }
+
+    /* =========================================
+       4. ヒーロー・シームレス横スクロール背景
+    ========================================= */
+    .hero-section {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .marquee-wrapper {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      opacity: 0.22;
+      pointer-events: none;
+      transform: rotate(-3deg) scale(1.08);
+    }
+
+    [data-theme="dark"] .marquee-wrapper {
+      opacity: 0.16;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 16px;
+      width: max-content;
+      animation: marquee-scroll 38s linear infinite;
+    }
+
+    .marquee-track.reverse {
+      animation: marquee-scroll-reverse 44s linear infinite;
+    }
+
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes marquee-scroll-reverse {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    .hero-fade-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 120px;
+      background: linear-gradient(to bottom, transparent, var(--bg-main));
+      pointer-events: none;
+    }
+
+    /* =========================================
+       5. Bento UI グリッド & カード演出
+    ========================================= */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .bento-span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .spot-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    .spot-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-green);
+    }
+
+    /* =========================================
+       6. スクロールフェードイン演出
+    ========================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================
+       7. フィルター・タブ・ガチャ演出
+    ========================================= */
+    .filter-btn {
+      background-color: var(--bg-sub);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .filter-btn.active {
+      background-color: var(--accent-green);
+      color: #ffffff;
+      border-color: var(--accent-green);
+    }
+
+    .tab-btn {
+      background-color: var(--bg-sub);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent-pink);
+      color: #ffffff;
+      border-color: var(--accent-pink);
+    }
+
+    @keyframes gacha-pop {
+      0% { transform: scale(0.92); opacity: 0.5; }
+      60% { transform: scale(1.03); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .gacha-pop {
+      animation: gacha-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================
+       8. Leaflet マップ調整
+    ========================================= */
+    #arakawa-map {
+      height: 440px;
+      width: 100%;
+      z-index: 10;
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      font-family: "Zen Kaku Gothic New", sans-serif;
+    }
+
+    /* ダークモード時の地図タイル微調整 */
+    [data-theme="dark"] .leaflet-tile-pane {
+      filter: brightness(0.82) contrast(1.05);
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- =========================================
+       1. スティッキーヘッダー & 都電スクロール進捗バー
+  ========================================= -->
+  <header class="site-header sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- ロゴ -->
+      <a href="#top" class="flex items-center gap-2.5 font-black text-lg sm:text-xl tracking-tight">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl text-white shadow-sm" style="background: linear-gradient(135deg, var(--accent-green), var(--accent-pink));">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="5" width="16" height="12" rx="3"></rect>
+            <path d="M4 11h16"></path>
+            <path d="M9 17l-2 3"></path>
+            <path d="M15 17l2 3"></path>
+            <circle cx="8" cy="14" r="1" fill="currentColor"></circle>
+            <circle cx="16" cy="14" r="1" fill="currentColor"></circle>
+          </svg>
+        </span>
+        <span>荒川区<span class="text-accent-green">ガイド</span></span>
+      </a>
+
+      <!-- デスクトップナビ -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <a href="#numbers" class="hover:text-[var(--accent-green)] transition-colors">荒川区について</a>
+        <a href="#spots" class="hover:text-[var(--accent-green)] transition-colors">スポット</a>
+        <a href="#gacha" class="hover:text-[var(--accent-pink)] transition-colors">ガチャ</a>
+        <a href="#courses" class="hover:text-[var(--accent-green)] transition-colors">モデルコース</a>
+        <a href="#map-section" class="hover:text-[var(--accent-green)] transition-colors">散策マップ</a>
       </nav>
+
+      <!-- 右側アクション（ダークモード切替 & モバイルメニュー） -->
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" type="button" aria-label="ダークモード切り替え" class="p-2.5 rounded-xl border border-theme bg-sub hover:border-[var(--accent-green)] transition-colors cursor-pointer">
+          <!-- 太陽アイコン（ダークモード時に表示） -->
+          <svg id="icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- 月アイコン（ライトモード時に表示） -->
+          <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" aria-label="メニューを開く" class="md:hidden p-2.5 rounded-xl border border-theme bg-sub cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- モバイルメニュー -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-theme bg-card px-4 py-3 space-y-2 text-sm font-medium">
+      <a href="#numbers" class="block py-2 px-3 rounded-lg hover:bg-sub mobile-nav-link">荒川区について</a>
+      <a href="#spots" class="block py-2 px-3 rounded-lg hover:bg-sub mobile-nav-link">おすすめスポット</a>
+      <a href="#gacha" class="block py-2 px-3 rounded-lg hover:bg-sub mobile-nav-link">スポット診断ガチャ</a>
+      <a href="#courses" class="block py-2 px-3 rounded-lg hover:bg-sub mobile-nav-link">テーマ別モデルコース</a>
+      <a href="#map-section" class="block py-2 px-3 rounded-lg hover:bg-sub mobile-nav-link">オリジナル散策マップ</a>
+    </div>
+
+    <!-- 都電スクロール進捗バーギミック -->
+    <div class="tram-track" aria-hidden="true">
+      <div id="tram-progress-line" class="tram-progress-line"></div>
+      <div id="tram-icon-wrap" class="tram-icon-wrap" style="left: 2%;">
+        <!-- 可愛い都電（さくらトラム）ミニSVG -->
+        <svg width="34" height="18" viewBox="0 0 34 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- パンタグラフ -->
+          <path d="M13 4L17 1L21 4" stroke="#666" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 車体 -->
+          <rect x="2" y="4" width="30" height="11" rx="3" fill="#ffffff" stroke="#2e7d32" stroke-width="1.4"/>
+          <!-- さくらピンクのライン -->
+          <rect x="2.7" y="10.2" width="28.6" height="2.4" fill="#d84b7e"/>
+          <!-- 窓 -->
+          <rect x="5" y="6" width="5" height="3.2" rx="0.8" fill="#a5d6a7"/>
+          <rect x="12" y="6" width="10" height="3.2" rx="0.8" fill="#a5d6a7"/>
+          <rect x="24" y="6" width="5" height="3.2" rx="0.8" fill="#a5d6a7"/>
+          <!-- 車輪 -->
+          <circle cx="9" cy="15.5" r="2" fill="#333"/>
+          <circle cx="25" cy="15.5" r="2" fill="#333"/>
+        </svg>
+      </div>
     </div>
   </header>
 
-  <!-- メインコンテンツ -->
-  <main>
-    <!-- トップビジュアル（見出しエリア） -->
-    <section class="hero">
-      <div class="container">
-        <h2>下町の温かさと新しい魅力が交差するまち</h2>
-        <p class="sub-text">都電荒川線や商店街、自然豊かな公園など、荒川区の見どころを紹介します。</p>
+  <main id="top">
+    <!-- =========================================
+         2. シームレス横スクロール背景付きヒーローセクション
+    ========================================= -->
+    <section class="hero-section py-20 sm:py-28 px-4 sm:px-6">
+      <!-- 背景マーキー（荒川区モチーフカード帯） -->
+      <div class="marquee-wrapper" id="hero-marquee" aria-hidden="true">
+        <!-- JSでシームレスに2セット生成 -->
+      </div>
+      <div class="hero-fade-bottom"></div>
+
+      <!-- 前面コンテンツ -->
+      <div class="relative z-10 max-w-4xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold mb-6 border border-theme bg-card shadow-sm">
+          <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent-pink);"></span>
+          <span>TOKYO SAKURA TRAM &amp; SHITAMACHI</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight mb-6">
+          下町の温かさと<br class="sm:hidden">新しい魅力が<br>
+          <span class="bg-clip-text text-transparent" style="background-image: linear-gradient(120deg, var(--accent-green), var(--accent-pink));">交差するまち、荒川区</span>
+        </h1>
+
+        <p class="text-sub text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-10">
+          ちんちん電車がコトコト走る街並み、昭和の香り残る商店街、ものづくりの聖地・日暮里繊維街、そして隅田川の開放的な水辺。歩くたびに好きになる荒川区を巡ってみませんか？
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <a href="#spots" class="px-7 py-3.5 rounded-2xl font-bold text-white shadow-md hover:opacity-90 transition-all" style="background-color: var(--accent-green);">
+            おすすめスポットを見る
+          </a>
+          <a href="#gacha" class="px-7 py-3.5 rounded-2xl font-bold border border-theme bg-card hover:border-[var(--accent-pink)] hover:text-[var(--accent-pink)] transition-all shadow-sm">
+            今日のスポットガチャを回す
+          </a>
+        </div>
       </div>
     </section>
 
-    <!-- セクション1：概要 -->
-    <section id="about" class="section">
-      <div class="container">
-        <h3 class="section-title">荒川区について</h3>
-        <p>ここに荒川区の紹介文を入れます。基本の本文は読みやすい濃いグレーに設定しています。</p>
+    <!-- =========================================
+         3. 数字で見る荒川区（データ・ハイライト）
+    ========================================= -->
+    <section id="numbers" class="py-16 sm:py-20 px-4 sm:px-6 border-t border-theme bg-sub">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-12 reveal">
+          <p class="text-xs font-bold tracking-widest uppercase text-accent-green mb-2">ARAKAWA IN NUMBERS</p>
+          <h2 class="text-2xl sm:text-3xl font-black">数字で見る荒川区</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- カード1 -->
+          <div class="reveal bg-card border border-theme rounded-2xl p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4" style="background-color: var(--accent-pink-soft); color: var(--accent-pink);">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="13" rx="3"></rect>
+                <path d="M4 11h16M8 17l-2 3M16 17l2 3"></path>
+              </svg>
+            </div>
+            <div class="text-3xl font-black mb-1">13<span class="text-base font-bold ml-1">停留場</span></div>
+            <h3 class="font-bold text-sm mb-2">都電荒川線（さくらトラム）</h3>
+            <p class="text-sub text-xs leading-relaxed">全30停留場のうち13停留場が荒川区内。三ノ輪橋から荒川車庫前まで路面電車の旅が楽しめます。</p>
+          </div>
+
+          <!-- カード2 -->
+          <div class="reveal bg-card border border-theme rounded-2xl p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4" style="background-color: var(--accent-green-soft); color: var(--accent-green);">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 7l9-4 9 4-9 4-9-4z"></path>
+                <path d="M3 12l9 4 9-4"></path>
+                <path d="M3 17l9 4 9-4"></path>
+              </svg>
+            </div>
+            <div class="text-3xl font-black mb-1">約1<span class="text-base font-bold ml-1">km</span></div>
+            <h3 class="font-bold text-sm mb-2">日暮里繊維街の広がり</h3>
+            <p class="text-sub text-xs leading-relaxed">約90店舗の生地・手芸・服飾パーツ専門店がずらり。プロから初心者まで全国から人が集まります。</p>
+          </div>
+
+          <!-- カード3 -->
+          <div class="reveal bg-card border border-theme rounded-2xl p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4" style="background-color: var(--accent-pink-soft); color: var(--accent-pink);">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 3"></path>
+              </svg>
+            </div>
+            <div class="text-3xl font-black mb-1">6<span class="text-base font-bold ml-1">路線以上</span></div>
+            <h3 class="font-bold text-sm mb-2">都心・空港への好アクセス</h3>
+            <p class="text-sub text-xs leading-relaxed">JR山手線・常磐線、京成スカイライナー、東京メトロ、つくばエクスプレス、日暮里・舎人ライナーが交差。</p>
+          </div>
+
+          <!-- カード4 -->
+          <div class="reveal bg-card border border-theme rounded-2xl p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4" style="background-color: var(--accent-green-soft); color: var(--accent-green);">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22V12"></path>
+                <path d="M12 12C12 7 7 4 4 6c0 4 3 6 8 6z"></path>
+                <path d="M12 12c0-5 5-8 8-6 0 4-3 6-8 6z"></path>
+              </svg>
+            </div>
+            <div class="text-3xl font-black mb-1">水と緑</div>
+            <h3 class="font-bold text-sm mb-2">開放的な大型公園と水辺</h3>
+            <p class="text-sub text-xs leading-relaxed">隅田川沿いの汐入公園、しだれ桜の尾久の原公園、リニューアルしたあらかわ遊園など憩いの場が充実。</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- セクション2：スポット紹介（カード配置の土台） -->
-    <section id="spots" class="section">
-      <div class="container">
-        <h3 class="section-title">おすすめスポット</h3>
-        
-        <div class="card-grid">
-          <article class="card">
-            <h4>スポット名 1</h4>
-            <p class="sub-text">ここに説明文を入れます。</p>
-          </article>
+    <!-- =========================================
+         4. おすすめスポット（絞り込み + Bento UI + 詳細モーダル）
+    ========================================= -->
+    <section id="spots" class="py-16 sm:py-24 px-4 sm:px-6 border-t border-theme">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
+          <div>
+            <p class="text-xs font-bold tracking-widest uppercase text-accent-pink mb-2">RECOMMENDED SPOTS</p>
+            <h2 class="text-2xl sm:text-3xl font-black">荒川区のおすすめスポット</h2>
+            <p class="text-sub text-sm mt-2">カードをクリックすると詳しい見どころや地図リンクが開きます。</p>
+          </div>
 
-          <article class="card">
-            <h4>スポット名 2</h4>
-            <p class="sub-text">ここに説明文を入れます。</p>
-          </article>
+          <!-- カテゴリー絞り込みボタン -->
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="スポットカテゴリー絞り込み">
+            <button type="button" class="filter-btn active px-4 py-2 rounded-xl text-sm font-bold cursor-pointer" data-category="all">すべて</button>
+            <button type="button" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold cursor-pointer" data-category="レトロ・商店街">レトロ・商店街</button>
+            <button type="button" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold cursor-pointer" data-category="公園・自然">公園・自然</button>
+            <button type="button" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold cursor-pointer" data-category="グルメ・文化">グルメ・文化</button>
+          </div>
+        </div>
 
-          <article class="card">
-            <h4>スポット名 3</h4>
-            <p class="sub-text">ここに説明文を入れます。</p>
-          </article>
+        <!-- Bento UI グリッドコンテナ（JSで動的生成） -->
+        <div id="spots-grid" class="bento-grid"></div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         5. 今日の荒川区スポット診断（ランダムガチャ）
+    ========================================= -->
+    <section id="gacha" class="py-16 sm:py-20 px-4 sm:px-6 border-t border-theme bg-sub">
+      <div class="max-w-3xl mx-auto text-center reveal">
+        <div class="bg-card border border-theme rounded-3xl p-8 sm:p-10 shadow-sm">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-4" style="background-color: var(--accent-pink-soft); color: var(--accent-pink);">
+            RANDOM SPOT GACHA
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black mb-3">今日の気分で荒川区スポットガチャ！</h2>
+          <p class="text-sub text-sm sm:text-base mb-8">
+            「どこに行こうか迷う…」というときはボタンを押してみてください。今日のおすすめスポットと小さな楽しみ方ミッションを提案します。
+          </p>
+
+          <!-- ガチャ結果表示エリア -->
+          <div id="gacha-result-box" class="min-h-[150px] rounded-2xl border-2 border-dashed border-theme bg-sub p-6 mb-7 flex flex-col items-center justify-center transition-all">
+            <p class="text-sub text-sm">下のボタンを押してガチャを回そう！</p>
+          </div>
+
+          <button id="gacha-btn" type="button" class="px-8 py-4 rounded-2xl font-black text-white text-base shadow-md hover:opacity-90 active:scale-95 transition-all cursor-pointer" style="background: linear-gradient(135deg, var(--accent-green), var(--accent-pink));">
+            ガチャを回す！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         6. テーマ別モデルコース（タブ切り替え）
+    ========================================= -->
+    <section id="courses" class="py-16 sm:py-24 px-4 sm:px-6 border-t border-theme">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-10 reveal">
+          <p class="text-xs font-bold tracking-widest uppercase text-accent-green mb-2">MODEL COURSES</p>
+          <h2 class="text-2xl sm:text-3xl font-black mb-3">テーマ別・荒川区モデルコース</h2>
+          <p class="text-sub text-sm">気分や天気に合わせて選べる3つの散策プランです。</p>
+        </div>
+
+        <!-- コース切り替えタブ -->
+        <div class="flex flex-wrap justify-center gap-2.5 mb-8 reveal" id="course-tabs">
+          <button type="button" class="tab-btn active px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer" data-course="retro">
+            半日で巡る都電＆レトロ商店街
+          </button>
+          <button type="button" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer" data-course="nature">
+            のんびり自然＆リバーサイド
+          </button>
+          <button type="button" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer" data-course="rainy">
+            雨の日でも楽しい繊維街＆カフェ
+          </button>
+        </div>
+
+        <!-- タイムライン表示エリア -->
+        <div id="course-content" class="bg-card border border-theme rounded-3xl p-6 sm:p-8 shadow-sm reveal">
+          <!-- JSで描画 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         7. オリジナル散策マップ（Leaflet.js）
+    ========================================= -->
+    <section id="map-section" class="py-16 sm:py-24 px-4 sm:px-6 border-t border-theme bg-sub">
+      <div class="max-w-6xl mx-auto">
+        <div class="mb-8 reveal">
+          <p class="text-xs font-bold tracking-widest uppercase text-accent-pink mb-2">INTERACTIVE MAP</p>
+          <h2 class="text-2xl sm:text-3xl font-black mb-2">荒川区オリジナル散策マップ</h2>
+          <p class="text-sub text-sm">ピンをクリックするとスポット情報が表示されます。右側のリストからピンへ移動することもできます。</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 reveal">
+          <!-- 地図本体 -->
+          <div class="lg:col-span-2 rounded-3xl overflow-hidden border border-theme shadow-sm bg-card">
+            <div id="arakawa-map"></div>
+          </div>
+
+          <!-- スポットジャンプ用リスト -->
+          <div class="bg-card border border-theme rounded-3xl p-5 shadow-sm flex flex-col">
+            <h3 class="font-bold text-base mb-4 pb-3 border-b border-theme">スポット一覧（クリックで移動）</h3>
+            <div id="map-spot-list" class="space-y-2.5 overflow-y-auto max-h-[360px] pr-1">
+              <!-- JSで生成 -->
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- フッター -->
-  <footer class="site-footer">
-    <div class="container">
-      <p class="sub-text">&copy; 2026 荒川区の魅力紹介サイト</p>
+  <!-- =========================================
+       8. フッター
+  ========================================= -->
+  <footer class="border-t border-theme py-12 px-4 sm:px-6 bg-card">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <p class="font-black text-base">荒川区の魅力発見ガイド</p>
+        <p class="text-sub text-xs mt-1">&copy; 2026 Arakawa City Guide. All rights reserved.</p>
+      </div>
+      <a href="#top" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-theme bg-sub text-sm font-bold hover:border-[var(--accent-green)] hover:text-[var(--accent-green)] transition-colors">
+        <span>トップへ戻る</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 15l-6-6-6 6"></path>
+        </svg>
+      </a>
     </div>
   </footer>
 
+  <!-- =========================================
+       詳細モーダル（ポップアップ）
+  ========================================= -->
+  <div id="spot-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-panel" class="bg-card border border-theme rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+      <!-- 閉じるボタン -->
+      <button id="modal-close-btn" type="button" aria-label="閉じる" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/40 text-white hover:bg-black/60 flex items-center justify-center transition-colors cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- モーダル内ビジュアル -->
+      <div id="modal-visual" class="h-48 sm:h-56 w-full flex items-center justify-center relative overflow-hidden"></div>
+
+      <!-- モーダル内テキスト -->
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span id="modal-category" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+          <span id="modal-station" class="text-xs text-sub font-medium"></span>
+        </div>
+
+        <h3 id="modal-title" class="text-2xl font-black mb-3"></h3>
+        <p id="modal-desc" class="text-sub text-sm sm:text-base leading-relaxed mb-5"></p>
+
+        <div class="bg-sub border border-theme rounded-2xl p-4 mb-6">
+          <p class="text-xs font-bold text-accent-green mb-2">おすすめポイント</p>
+          <ul id="modal-points" class="text-sm space-y-1.5 list-disc list-inside"></ul>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button id="modal-jump-map" type="button" class="flex-1 min-w-[160px] px-4 py-3 rounded-xl font-bold text-white text-sm text-center hover:opacity-90 transition-opacity cursor-pointer" style="background-color: var(--accent-green);">
+            散策マップで位置を見る
+          </button>
+          <a id="modal-gmap-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[160px] px-4 py-3 rounded-xl font-bold text-sm text-center border border-theme bg-sub hover:border-[var(--accent-pink)] hover:text-[var(--accent-pink)] transition-colors">
+            Googleマップで開く
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       JavaScript ロジック一式
+  ========================================= -->
+  <script>
+    /* -----------------------------------------
+       1. スポットデータ定義（6スポット）
+    ----------------------------------------- */
+    const SPOTS = [
+      {
+        id: "arakawa-yuen",
+        name: "あらかわ遊園",
+        category: "公園・自然",
+        station: "都電荒川線「荒川遊園地前」徒歩3分",
+        shortDesc: "観覧車やどうぶつ広場、都電車両展示まで揃う、リニューアル済みの区営遊園地。",
+        description: "東京23区で唯一の区営遊園地。2022年のリニューアルでさらに美しくなり、小さな子どもから大人までゆったり楽しめます。高さ40mの観覧車からは隅田川やスカイツリーを一望でき、園内には本物の都電6000形車両の展示やカフェもあります。",
+        points: [
+          "日本一遅いとも言われる優しいコースター＆観覧車",
+          "カピバラやミーアキャットに出会えるどうぶつ広場",
+          "夜はライトアップされ、ロマンチックな雰囲気に"
+        ],
+        mission: "観覧車に乗って、荒川区の街並みと隅田川を空から見つけてみよう！",
+        lat: 35.7501,
+        lng: 139.7544,
+        span2: true,
+        gradient: "linear-gradient(135deg, #2e7d32 0%, #66bb6a 100%)",
+        svg: `
+          <svg class="w-28 h-28 text-white/90" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="60" cy="54" r="34"/>
+            <circle cx="60" cy="54" r="8"/>
+            <path d="M60 20v68M26 54h68M36 30l48 48M84 30L36 78"/>
+            <path d="M40 102l20-48 20 48M30 102h60"/>
+            <circle cx="60" cy="20" r="4" fill="currentColor"/>
+            <circle cx="94" cy="54" r="4" fill="currentColor"/>
+            <circle cx="26" cy="54" r="4" fill="currentColor"/>
+          </svg>`
+      },
+      {
+        id: "toden-sakura-tram",
+        name: "都電荒川線（東京さくらトラム）",
+        category: "レトロ・商店街",
+        station: "「三ノ輪橋」〜「荒川車庫前」ほか区内13停留場",
+        shortDesc: "バラと下町の風景を縫うように走る、東京唯一の路面電車。",
+        description: "三ノ輪橋から早稲田までを結ぶ都電荒川線。特に荒川区内では住宅街や商店街のすぐそばをコトコト走り、春と秋には沿線に咲き誇る約140種ものバラが車窓を彩ります。一日乗車券で途中下車の旅をするのが定番です。",
+        points: [
+          "レトロな駅舎が魅力の始発駅「三ノ輪橋停留場」",
+          "「荒川車庫前」すぐの都電おもいで広場で旧車両を見学",
+          "色とりどりの車両デザインを写真に収めるのも楽しい"
+        ],
+        mission: "一日乗車券を片手に、気になる停留場で1回だけ途中下車して歩いてみよう！",
+        lat: 35.7314,
+        lng: 139.7915,
+        span2: true,
+        gradient: "linear-gradient(135deg, #d84b7e 0%, #f48fb1 100%)",
+        svg: `
+          <svg class="w-32 h-28 text-white/95" viewBox="0 0 140 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M55 24l15-10 15 10"/>
+            <rect x="20" y="24" width="100" height="48" rx="10"/>
+            <path d="M20 52h100"/>
+            <rect x="32" y="34" width="18" height="12" rx="2"/>
+            <rect x="60" y="34" width="20" height="12" rx="2"/>
+            <rect x="90" y="34" width="18" height="12" rx="2"/>
+            <circle cx="44" cy="76" r="7"/>
+            <circle cx="96" cy="76" r="7"/>
+            <path d="M10 86h120"/>
+          </svg>`
+      },
+      {
+        id: "nippori-fabric-town",
+        name: "日暮里繊維街",
+        category: "グルメ・文化",
+        station: "JR・京成「日暮里駅」東口 徒歩3分",
+        shortDesc: "約1kmの通りに90店舗が集結する、布と手芸・ものづくりの聖地。",
+        description: "ファッションデザイナーからハンドメイド好きまで世界中の人が訪れる生地の問屋街。1m数百円のお買い得な布から高級シルク、革、ボタン、レースまで何でも揃います。周辺にはおしゃれなカフェやベーカリーも増えています。",
+        points: [
+          "掘り出し物のハギレや珍しいボタン探しが宝探し感覚",
+          "プロ仕様の資材も一般客が1mから気軽に購入可能",
+          "散策の合間に立ち寄れるレトロ喫茶やカフェが点在"
+        ],
+        mission: "お気に入りの柄のハギレか可愛いボタンを1つ見つけて、自分だけのお土産にしよう！",
+        lat: 35.7285,
+        lng: 139.7745,
+        span2: false,
+        gradient: "linear-gradient(135deg, #3949ab 0%, #7986cb 100%)",
+        svg: `
+          <svg class="w-24 h-24 text-white/90" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="30" cy="70" r="10"/>
+            <circle cx="70" cy="70" r="10"/>
+            <path d="M36 62L66 20M64 62L34 20"/>
+            <circle cx="50" cy="43" r="3" fill="currentColor"/>
+          </svg>`
+      },
+      {
+        id: "joyful-minowa",
+        name: "ジョイフル三の輪商店街",
+        category: "レトロ・商店街",
+        station: "都電荒川線「三ノ輪橋」「荒川一中前」徒歩1分",
+        shortDesc: "昭和レトロなアーケードの下で、名物コロッケやお惣菜を食べ歩き。",
+        description: "約400mにわたって屋根付きアーケードが続く、昔ながらの温かい商店街。映画やドラマのロケ地としてもたびたび登場します。揚げたての紅しょうが天やコロッケ、焼き鳥、昔ながらのパン屋さんなど、下町グルメの宝庫です。",
+        points: [
+          "雨の日でも傘なしで歩けるレトロな全天候型アーケード",
+          "100円台から楽しめる揚げたてお惣菜の食べ歩き",
+          "お店の人との気さくな会話が下町ならではの魅力"
+        ],
+        mission: "商店街で気になるお惣菜やパンを2品買って、下町グルメを満喫しよう！",
+        lat: 35.7318,
+        lng: 139.7891,
+        span2: false,
+        gradient: "linear-gradient(135deg, #e65100 0%, #ffb74d 100%)",
+        svg: `
+          <svg class="w-24 h-24 text-white/90" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 44h64v38H18z"/>
+            <path d="M14 44l6-18h60l6 18"/>
+            <path d="M32 44c0 6-9 6-9 0M50 44c0 6-9 6-9 0M68 44c0 6-9 6-9 0M86 44c0 6-9 6-9 0"/>
+            <rect x="40" y="58" width="20" height="24"/>
+          </svg>`
+      },
+      {
+        id: "shioiri-park",
+        name: "汐入公園・隅田川テラス",
+        category: "公園・自然",
+        station: "JR・メトロ・TX「南千住駅」徒歩12分",
+        shortDesc: "東京スカイツリーを正面に望む、開放感抜群のリバーサイドパーク。",
+        description: "隅田川のほとりに広がる約12.9ヘクタールの都立公園。大きな日時計や展望広場、バーベキュー場、テニスコートを備え、川沿いのテラスはランニングや夕涼みに最高です。夕暮れから夜にかけてのスカイツリーの眺めは圧巻。",
+        points: [
+          "隅田川越しに東京スカイツリーがきれいに見える絶景スポット",
+          "川風が心地よいフラットな遊歩道でウォーキングに最適",
+          "春の桜並木や季節の花壇も美しく整備されている"
+        ],
+        mission: "隅田川テラスのベンチに座って、川風を感じながらスカイツリーを写真に収めよう！",
+        lat: 35.7341,
+        lng: 139.8112,
+        span2: false,
+        gradient: "linear-gradient(135deg, #0277bd 0%, #4fc3f7 100%)",
+        svg: `
+          <svg class="w-24 h-24 text-white/90" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M50 14L42 64h16L50 14z"/>
+            <path d="M44 40h12M40 64h20"/>
+            <path d="M14 74c8 0 8 6 16 6s8-6 16-6 8 6 16 6 8-6 16-6 8 6 16 6"/>
+            <path d="M14 86c8 0 8 6 16 6s8-6 16-6 8 6 16 6 8-6 16-6 8 6 16 6"/>
+          </svg>`
+      },
+      {
+        id: "ogunohara-park",
+        name: "尾久の原公園",
+        category: "公園・自然",
+        station: "日暮里・舎人ライナー「熊野前駅」徒歩8分",
+        shortDesc: "広大な原っぱとしだれ桜、トンボが舞う湿地帯が広がる都会のオアシス。",
+        description: "かつての工場跡地を整備して生まれた、空が広く感じられる都立公園。春には約200本ものしだれ桜が咲き誇り、区内有数のお花見スポットになります。自然観察ができるトンボ池もあり、休日のピクニックにぴったりです。",
+        points: [
+          "春に見頃を迎える見事なしだれ桜の並木",
+          "レジャーシートを広げてのんびりできる広大な芝生広場",
+          "自然の生態系を守る湿生花園・トンボ池"
+        ],
+        mission: "広い原っぱで深呼吸して、季節の花や鳥を探しながらのんびり1周してみよう！",
+        lat: 35.7478,
+        lng: 139.7769,
+        span2: false,
+        gradient: "linear-gradient(135deg, #2e7d32 0%, #d84b7e 100%)",
+        svg: `
+          <svg class="w-24 h-24 text-white/90" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M50 82V42"/>
+            <circle cx="50" cy="36" r="18"/>
+            <circle cx="34" cy="46" r="12"/>
+            <circle cx="66" cy="46" r="12"/>
+            <path d="M20 82h60"/>
+          </svg>`
+      }
+    ];
+
+    /* -----------------------------------------
+       2. モデルコースデータ定義（3コース）
+    ----------------------------------------- */
+    const COURSES = {
+      retro: {
+        title: "半日で巡る都電＆レトロ商店街コース",
+        duration: "所要時間：約3.5時間",
+        summary: "三ノ輪橋からスタートし、昭和レトロな商店街と路面電車の旅を満喫する王道プラン。",
+        steps: [
+          { time: "10:00", spot: "三ノ輪橋停留場", memo: "レトロな駅舎と沿線のバラを撮影。都電一日乗車券（400円）を購入するとお得！" },
+          { time: "10:30", spot: "ジョイフル三の輪商店街", memo: "アーケードを歩きながら、揚げたてコロッケや紅しょうが天を食べ歩き。" },
+          { time: "12:00", spot: "都電荒川線（さくらトラム）乗車", memo: "車窓から下町の風景を眺めながら「荒川遊園地前」へコトコト移動。" },
+          { time: "12:30", spot: "あらかわ遊園", memo: "観覧車に乗ったり、都電展示車両カフェでひと休みしてフィニッシュ！" }
+        ]
+      },
+      nature: {
+        title: "のんびり自然＆リバーサイドコース",
+        duration: "所要時間：約3時間",
+        summary: "広い空と隅田川の風を感じながら、荒川区の豊かな水と緑に癒やされるリフレッシュプラン。",
+        steps: [
+          { time: "13:00", spot: "熊野前駅スタート → 尾久の原公園", memo: "広大な芝生とトンボ池をのんびり散策。春はしだれ桜が絶景です。" },
+          { time: "14:30", spot: "南千住エリアへ移動", memo: "バスまたは徒歩・電車で隅田川方面へ。途中のベーカリーでコーヒーをテイクアウト。" },
+          { time: "15:15", spot: "汐入公園・隅田川テラス", memo: "川沿いのテラスをウォーキング。夕暮れ時のスカイツリーと川面の輝きを満喫。" }
+        ]
+      },
+      rainy: {
+        title: "雨の日でも楽しい繊維街＆カフェコース",
+        duration: "所要時間：約3時間",
+        summary: "屋根付きアーケードや屋内ショップを中心に巡る、雨の日でも快適な文化＆グルメプラン。",
+        steps: [
+          { time: "11:00", spot: "日暮里駅 → 日暮里繊維街", memo: "カラフルな生地やボタン、革パーツの専門店を巡ってハンドメイドのインスピレーション探し。" },
+          { time: "12:45", spot: "日暮里エリアのレトロ喫茶・カフェ", memo: "老舗の純喫茶や自家焙煎カフェでランチ＆温かいコーヒータイム。" },
+          { time: "14:00", spot: "ジョイフル三の輪商店街（アーケード）", memo: "傘を差さずに歩ける商店街で、夕飯のおかずやおやつを買い込んで帰宅。" }
+        ]
+      }
+    };
+
+    /* -----------------------------------------
+       3. ダークモード切替（localStorage保持）
+    ----------------------------------------- */
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById("theme-toggle");
+    const iconSun = document.getElementById("icon-sun");
+    const iconMoon = document.getElementById("icon-moon");
+
+    function applyTheme(theme) {
+      htmlEl.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        iconSun.classList.remove("hidden");
+        iconMoon.classList.add("hidden");
+      } else {
+        iconSun.classList.add("hidden");
+        iconMoon.classList.remove("hidden");
+      }
+      try {
+        localStorage.setItem("arakawa-theme", theme);
+      } catch (e) {}
+    }
+
+    // 初期テーマ読み込み
+    (function initTheme() {
+      let saved = "light";
+      try {
+        saved = localStorage.getItem("arakawa-theme") || "light";
+      } catch (e) {}
+      applyTheme(saved);
+    })();
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = htmlEl.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    /* -----------------------------------------
+       4. モバイルメニュー制御
+    ----------------------------------------- */
+    const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+    const mobileMenu = document.getElementById("mobile-menu");
+
+    mobileMenuBtn.addEventListener("click", () => {
+      mobileMenu.classList.toggle("hidden");
+    });
+
+    document.querySelectorAll(".mobile-nav-link").forEach(link => {
+      link.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+    });
+
+    /* -----------------------------------------
+       5. 都電スクロール進捗バーギミック
+    ----------------------------------------- */
+    const tramProgressLine = document.getElementById("tram-progress-line");
+    const tramIconWrap = document.getElementById("tram-icon-wrap");
+
+    function updateTramScroll() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      tramProgressLine.style.width = percent + "%";
+      // 両端で見切れないよう 2%〜98% に収める
+      const clampedPos = 2 + (percent * 0.96);
+      tramIconWrap.style.left = clampedPos + "%";
+    }
+
+    window.addEventListener("scroll", updateTramScroll, { passive: true });
+    window.addEventListener("resize", updateTramScroll);
+
+    /* -----------------------------------------
+       6. ヒーロー背景マーキー生成
+    ----------------------------------------- */
+    (function initHeroMarquee() {
+      const marqueeContainer = document.getElementById("hero-marquee");
+      const items = [
+        { label: "東京さくらトラム", color: "#d84b7e" },
+        { label: "あらかわ遊園", color: "#2e7d32" },
+        { label: "隅田川テラス", color: "#0277bd" },
+        { label: "日暮里繊維街", color: "#3949ab" },
+        { label: "ジョイフル三の輪", color: "#e65100" },
+        { label: "尾久の原公園", color: "#2e7d32" }
+      ];
+
+      function buildRow(reverse = false) {
+        const track = document.createElement("div");
+        track.className = "marquee-track" + (reverse ? " reverse" : "");
+        // シームレスループ用に2回繰り返す
+        const doubled = [...items, ...items];
+        track.innerHTML = doubled.map(item => `
+          <div class="w-56 h-24 rounded-2xl border border-theme flex items-center justify-center px-4 font-black text-white text-sm tracking-wide shadow-sm" style="background: ${item.color};">
+            ${item.label}
+          </div>
+        `).join("");
+        return track;
+      }
+
+      marqueeContainer.appendChild(buildRow(false));
+      marqueeContainer.appendChild(buildRow(true));
+    })();
+
+    /* -----------------------------------------
+       7. Bento UI スポット描画 & 絞り込み
+    ----------------------------------------- */
+    const spotsGrid = document.getElementById("spots-grid");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    function renderSpots(category = "all") {
+      const filtered = category === "all"
+        ? SPOTS
+        : SPOTS.filter(s => s.category === category);
+
+      spotsGrid.innerHTML = filtered.map(spot => {
+        // 「すべて」表示時のみメインスポットを横2列(span 2)にしてBento風のメリハリを出す
+        const spanClass = (category === "all" && spot.span2) ? "bento-span-2" : "";
+        const badgeStyle = spot.category === "レトロ・商店街"
+          ? "background-color: var(--accent-pink-soft); color: var(--accent-pink);"
+          : "background-color: var(--accent-green-soft); color: var(--accent-green);";
+
+        return `
+          <article class="spot-card ${spanClass} rounded-3xl overflow-hidden flex flex-col cursor-pointer group" data-spot-id="${spot.id}" tabindex="0" role="button" aria-label="${spot.name}の詳細を見る">
+            <!-- ビジュアルエリア（後から <img src="images/${spot.id}.webp" loading="lazy" alt="${spot.name}" class="w-full h-full object-cover"> に差し替え可能） -->
+            <div class="h-44 sm:h-48 w-full flex items-center justify-center relative overflow-hidden" style="background: ${spot.gradient};">
+              <div class="transform group-hover:scale-110 transition-transform duration-300">
+                ${spot.svg}
+              </div>
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-gray-800 shadow-sm">
+                ${spot.category}
+              </span>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg sm:text-xl font-black mb-2 group-hover:text-[var(--accent-green)] transition-colors">${spot.name}</h3>
+                <p class="text-sub text-sm leading-relaxed mb-4">${spot.shortDesc}</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-theme text-xs font-bold">
+                <span class="text-sub truncate pr-2">${spot.station}</span>
+                <span class="text-accent-green whitespace-nowrap">詳しく見る →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // カードクリック・Enterキーでモーダルを開く
+      spotsGrid.querySelectorAll(".spot-card").forEach(card => {
+        const open = () => openSpotModal(card.dataset.spotId);
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderSpots(btn.dataset.category);
+      });
+    });
+
+    renderSpots("all");
+
+    /* -----------------------------------------
+       8. 詳細モーダル制御
+    ----------------------------------------- */
+    const modalEl = document.getElementById("spot-modal");
+    const modalCloseBtn = document.getElementById("modal-close-btn");
+    const modalVisual = document.getElementById("modal-visual");
+    const modalCategory = document.getElementById("modal-category");
+    const modalStation = document.getElementById("modal-station");
+    const modalTitle = document.getElementById("modal-title");
+    const modalDesc = document.getElementById("modal-desc");
+    const modalPoints = document.getElementById("modal-points");
+    const modalGmapLink = document.getElementById("modal-gmap-link");
+    const modalJumpMap = document.getElementById("modal-jump-map");
+
+    let activeModalSpotId = null;
+
+    function openSpotModal(spotId) {
+      const spot = SPOTS.find(s => s.id === spotId);
+      if (!spot) return;
+      activeModalSpotId = spot.id;
+
+      modalVisual.style.background = spot.gradient;
+      modalVisual.innerHTML = spot.svg;
+      modalCategory.textContent = spot.category;
+      modalCategory.style.cssText = spot.category === "レトロ・商店街"
+        ? "background-color: var(--accent-pink-soft); color: var(--accent-pink);"
+        : "background-color: var(--accent-green-soft); color: var(--accent-green);";
+      modalStation.textContent = spot.station;
+      modalTitle.textContent = spot.name;
+      modalDesc.textContent = spot.description;
+      modalPoints.innerHTML = spot.points.map(p => `<li>${p}</li>`).join("");
+      modalGmapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name + " 荒川区")}`;
+
+      modalEl.classList.remove("hidden");
+      modalEl.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeSpotModal() {
+      modalEl.classList.add("hidden");
+      modalEl.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    modalCloseBtn.addEventListener("click", closeSpotModal);
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeSpotModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modalEl.classList.contains("hidden")) {
+        closeSpotModal();
+      }
+    });
+
+    modalJumpMap.addEventListener("click", () => {
+      if (!activeModalSpotId) return;
+      const targetId = activeModalSpotId;
+      closeSpotModal();
+      document.getElementById("map-section").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => focusMapSpot(targetId), 450);
+    });
+
+    /* -----------------------------------------
+       9. 今日の荒川区スポット診断（ランダムガチャ）
+    ----------------------------------------- */
+    const gachaBtn = document.getElementById("gacha-btn");
+    const gachaResultBox = document.getElementById("gacha-result-box");
+    let isSpinning = false;
+
+    gachaBtn.addEventListener("click", () => {
+      if (isSpinning) return;
+      isSpinning = true;
+      gachaBtn.disabled = true;
+      gachaBtn.textContent = "抽選中...";
+
+      let ticks = 0;
+      const maxTicks = 12;
+      const interval = setInterval(() => {
+        const tempSpot = SPOTS[Math.floor(Math.random() * SPOTS.length)];
+        gachaResultBox.innerHTML = `
+          <p class="text-xs font-bold text-accent-pink mb-1">どこが出るかな…？</p>
+          <p class="text-xl sm:text-2xl font-black">${tempSpot.name}</p>
+        `;
+        ticks++;
+
+        if (ticks >= maxTicks) {
+          clearInterval(interval);
+          const chosen = SPOTS[Math.floor(Math.random() * SPOTS.length)];
+          gachaResultBox.innerHTML = `
+            <div class="gacha-pop w-full">
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-2" style="background-color: var(--accent-green-soft); color: var(--accent-green);">
+                今日のおすすめスポット決定！
+              </span>
+              <h3 class="text-2xl font-black mb-2">${chosen.name}</h3>
+              <p class="text-sm text-sub mb-4">${chosen.shortDesc}</p>
+              <div class="bg-card border border-theme rounded-xl p-3.5 mb-4 text-left">
+                <p class="text-xs font-bold text-accent-pink mb-1">今日のワンポイント楽しみ方ミッション</p>
+                <p class="text-sm font-medium">${chosen.mission}</p>
+              </div>
+              <button type="button" id="gacha-open-detail" class="text-sm font-bold text-accent-green hover:underline cursor-pointer">
+                このスポットの詳細を見る →
+              </button>
+            </div>
+          `;
+
+          document.getElementById("gacha-open-detail").addEventListener("click", () => {
+            openSpotModal(chosen.id);
+          });
+
+          isSpinning = false;
+          gachaBtn.disabled = false;
+          gachaBtn.textContent = "もう一回ガチャを回す！";
+        }
+      }, 85);
+    });
+
+    /* -----------------------------------------
+       10. テーマ別モデルコース（タブ切り替え）
+    ----------------------------------------- */
+    const courseTabs = document.querySelectorAll("#course-tabs .tab-btn");
+    const courseContent = document.getElementById("course-content");
+
+    function renderCourse(courseKey) {
+      const course = COURSES[courseKey];
+      if (!course) return;
+
+      courseContent.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-theme">
+          <div>
+            <h3 class="text-xl font-black">${course.title}</h3>
+            <p class="text-sub text-sm mt-1">${course.summary}</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold" style="background-color: var(--accent-green-soft); color: var(--accent-green);">
+            ${course.duration}
+          </span>
+        </div>
+
+        <ol class="relative border-l-2 ml-3 space-y-7" style="border-color: var(--accent-pink-soft);">
+          ${course.steps.map(step => `
+            <li class="pl-6 relative">
+              <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full border-2 border-white" style="background-color: var(--accent-pink);"></span>
+              <span class="inline-block text-xs font-black text-accent-pink mb-1">${step.time}</span>
+              <h4 class="text-base font-bold mb-1">${step.spot}</h4>
+              <p class="text-sub text-sm leading-relaxed">${step.memo}</p>
+            </li>
+          `).join("")}
+        </ol>
+      `;
+    }
+
+    courseTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        courseTabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        renderCourse(tab.dataset.course);
+      });
+    });
+
+    renderCourse("retro");
+
+    /* -----------------------------------------
+       11. Leaflet.js オリジナル散策マップ
+    ----------------------------------------- */
+    let mapInstance = null;
+    const markersById = {};
+
+    function initMap() {
+      if (typeof L === "undefined") return;
+
+      mapInstance = L.map("arakawa-map", {
+        scrollWheelZoom: false
+      }).setView([35.736, 139.783], 13);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(mapInstance);
+
+      const listContainer = document.getElementById("map-spot-list");
+
+      SPOTS.forEach(spot => {
+        const pinColor = spot.category === "レトロ・商店街" ? "#d84b7e" : "#2e7d32";
+        const customIcon = L.divIcon({
+          className: "custom-arakawa-pin",
+          html: `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:${pinColor};transform:rotate(-45deg);border:3px solid #ffffff;box-shadow:0 3px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;background:#ffffff;border-radius:50%;"></div></div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 28],
+          popupAnchor: [0, -26]
+        });
+
+        const marker = L.marker([spot.lat, spot.lng], { icon: customIcon }).addTo(mapInstance);
+        marker.bindPopup(`
+          <div style="min-width:180px;">
+            <p style="font-size:11px;font-weight:700;color:${pinColor};margin:0 0 2px;">${spot.category}</p>
+            <h4 style="font-size:14px;font-weight:900;margin:0 0 4px;color:#222;">${spot.name}</h4>
+            <p style="font-size:12px;color:#555;margin:0 0 8px;line-height:1.4;">${spot.shortDesc}</p>
+            <button type="button" onclick="openSpotModal('${spot.id}')" style="width:100%;padding:6px 10px;border:none;border-radius:8px;background:${pinColor};color:#fff;font-size:12px;font-weight:700;cursor:pointer;">
+              詳細を見る
+            </button>
+          </div>
+        `);
+
+        markersById[spot.id] = { marker, spot };
+
+        // 右側のスポットリスト項目を生成
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left p-3 rounded-2xl border border-theme bg-sub hover:border-[var(--accent-green)] transition-colors cursor-pointer";
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sm">${spot.name}</span>
+            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${pinColor};"></span>
+          </div>
+          <p class="text-xs text-sub mt-0.5 truncate">${spot.station}</p>
+        `;
+        btn.addEventListener("click", () => focusMapSpot(spot.id));
+        listContainer.appendChild(btn);
+      });
+    }
+
+    function focusMapSpot(spotId) {
+      const entry = markersById[spotId];
+      if (!entry || !mapInstance) return;
+      mapInstance.flyTo([entry.spot.lat, entry.spot.lng], 15, { duration: 0.8 });
+      entry.marker.openPopup();
+    }
+
+    /* -----------------------------------------
+       12. IntersectionObserver（スクロールフェードイン）
+    ----------------------------------------- */
+    function initRevealObserver() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+    }
+
+    /* -----------------------------------------
+       13. 初期化
+    ----------------------------------------- */
+    window.addEventListener("DOMContentLoaded", () => {
+      updateTramScroll();
+      initRevealObserver();
+      initMap();
+    });
+  </script>
 </body>
 </html>
