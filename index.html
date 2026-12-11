@@ -31,206 +31,7 @@
 
   <style>
     /* =========================================
-       1. CSS変数（ライト／ダークモード一括管理）
-    ========================================= */
-    :root {
-      --bg-main: #ffffff;
-      --bg-sub: #f7f8f9;
-      --bg-card: #ffffff;
-      --text-main: #222222;
-      --text-sub: #666666;
-      --accent-green: #2e7d32;
-      --accent-green-soft: rgba(46, 125, 50, 0.1);
-      --accent-pink: #d84b7e;
-      --accent-pink-soft: rgba(216, 75, 126, 0.12);
-      --border-color: #e5e7eb;
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.08);
-      --header-bg: rgba(255, 255, 255, 0.88);
-    }
-
-    [data-theme="dark"] {
-      --bg-main: #121517;
-      --bg-sub: #1a1f23;
-      --bg-card: #1e2429;
-      --text-main: #f3f4f6;
-      --text-sub: #9ca3af;
-      --accent-green: #52b765;
-      --accent-green-soft: rgba(82, 183, 101, 0.16);
-      --accent-pink: #f06292;
-      --accent-pink-soft: rgba(240, 98, 146, 0.18);
-      --border-color: #2c333a;
-      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.45);
-      --header-bg: rgba(18, 21, 23, 0.88);
-    }
-
-    /* =========================================
-       2. ベーススタイル
-    ========================================= */
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-      transition: background-color 0.3s ease, color 0.3s ease;
-      overflow-x: hidden;
-    }
-
-    .text-sub { color: var(--text-sub); }
-    .bg-sub { background-color: var(--bg-sub); }
-    .bg-card { background-color: var(--bg-card); }
-    .border-theme { border-color: var(--border-color); }
-    .text-accent-green { color: var(--accent-green); }
-    .text-accent-pink { color: var(--accent-pink); }
-
-    /* =========================================
-       3. ヘッダー & 都電スクロール進捗バー
-    ========================================= */
-    .site-header {
-      background-color: var(--header-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-color);
-      transition: background-color 0.3s ease, border-color 0.3s ease;
-    }
-
-    .tram-track {
-      position: relative;
-      height: 22px;
-      background: linear-gradient(to bottom, transparent 15px, var(--border-color) 15px, var(--border-color) 17px, transparent 17px);
-      overflow: hidden;
-    }
-
-    .tram-progress-line {
-      position: absolute;
-      left: 0;
-      top: 15px;
-      height: 2px;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent-green), var(--accent-pink));
-    }
-
-    .tram-icon-wrap {
-      position: absolute;
-      top: 1px;
-      left: 0%;
-      transform: translateX(-50%);
-      transition: left 0.08s linear;
-      pointer-events: none;
-    }
-
-    /* =========================================
-       4. ヒーロー・シームレス横スクロール背景
-    ========================================= */
-    .hero-section {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .marquee-wrapper {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 16px;
-      opacity: 0.22;
-      pointer-events: none;
-      transform: rotate(-3deg) scale(1.08);
-    }
-
-    [data-theme="dark"] .marquee-wrapper {
-      opacity: 0.16;
-    }
-
-    .marquee-track {
-      display: flex;
-      gap: 16px;
-      width: max-content;
-      animation: marquee-scroll 38s linear infinite;
-    }
-
-    .marquee-track.reverse {
-      animation: marquee-scroll-reverse 44s linear infinite;
-    }
-
-    @keyframes marquee-scroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    @keyframes marquee-scroll-reverse {
-      0% { transform: translateX(-50%); }
-      100% { transform: translateX(0); }
-    }
-
-    .hero-fade-bottom {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 120px;
-      background: linear-gradient(to bottom, transparent, var(--bg-main));
-      pointer-events: none;
-    }
-
-    /* =========================================
-       5. Bento UI グリッド & カード演出
-    ========================================= */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-
-    @media (min-width: 768px) {
-      .bento-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (min-width: 1024px) {
-      .bento-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .bento-span-2 {
-        grid-column: span 2;
-      }
-    }
-
-    .spot-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
-    }
-
-    .spot-card:hover {
-      transform: translateY(-6px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--accent-green);
-    }
-
-    /* =========================================
-       6. スクロールフェードイン演出
-    ========================================= */
-    .reveal {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .reveal.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* =========================================
-       7. フィルター・タブ・ガチャ演出
+       7. フィルター・タブ演出
     ========================================= */
     .filter-btn {
       background-color: var(--bg-sub);
@@ -261,16 +62,6 @@
       background-color: var(--accent-pink);
       color: #ffffff;
       border-color: var(--accent-pink);
-    }
-
-    @keyframes gacha-pop {
-      0% { transform: scale(0.92); opacity: 0.5; }
-      60% { transform: scale(1.03); }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .gacha-pop {
-      animation: gacha-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* =========================================
@@ -319,7 +110,6 @@
       <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
         <a href="#numbers" class="hover:text-[var(--accent-green)] transition-colors">荒川区について</a>
         <a href="#spots" class="hover:text-[var(--accent-green)] transition-colors">スポット</a>
-        <a href="#gacha" class="hover:text-[var(--accent-pink)] transition-colors">ガチャ</a>
         <a href="#courses" class="hover:text-[var(--accent-green)] transition-colors">モデルコース</a>
         <a href="#map-section" class="hover:text-[var(--accent-green)] transition-colors">散策マップ</a>
       </nav>
@@ -352,7 +142,6 @@
     <div id="mobile-menu" class="hidden md:hidden border-t border-theme bg-card px-4 py-3 space-y-2 text-sm font-medium">
       <a href="#numbers" class="block py-2 px-3 rounded-lg hover:bg-sub mobile-nav-link">荒川区について</a>
       <a href="#spots" class="block py-2 px-3 rounded-lg hover:bg-sub mobile-nav-link">おすすめスポット</a>
-      <a href="#gacha" class="block py-2 px-3 rounded-lg hover:bg-sub mobile-nav-link">スポット診断ガチャ</a>
       <a href="#courses" class="block py-2 px-3 rounded-lg hover:bg-sub mobile-nav-link">テーマ別モデルコース</a>
       <a href="#map-section" class="block py-2 px-3 rounded-lg hover:bg-sub mobile-nav-link">オリジナル散策マップ</a>
     </div>
@@ -412,8 +201,8 @@
           <a href="#spots" class="px-7 py-3.5 rounded-2xl font-bold text-white shadow-md hover:opacity-90 transition-all" style="background-color: var(--accent-green);">
             おすすめスポットを見る
           </a>
-          <a href="#gacha" class="px-7 py-3.5 rounded-2xl font-bold border border-theme bg-card hover:border-[var(--accent-pink)] hover:text-[var(--accent-pink)] transition-all shadow-sm">
-            今日のスポットガチャを回す
+          <a href="#courses" class="px-7 py-3.5 rounded-2xl font-bold border border-theme bg-card hover:border-[var(--accent-pink)] hover:text-[var(--accent-pink)] transition-all shadow-sm">
+            モデルコースを見る
           </a>
         </div>
       </div>
@@ -514,35 +303,9 @@
     </section>
 
     <!-- =========================================
-         5. 今日の荒川区スポット診断（ランダムガチャ）
+         5. テーマ別モデルコース（タブ切り替え）
     ========================================= -->
-    <section id="gacha" class="py-16 sm:py-20 px-4 sm:px-6 border-t border-theme bg-sub">
-      <div class="max-w-3xl mx-auto text-center reveal">
-        <div class="bg-card border border-theme rounded-3xl p-8 sm:p-10 shadow-sm">
-          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-4" style="background-color: var(--accent-pink-soft); color: var(--accent-pink);">
-            RANDOM SPOT GACHA
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-black mb-3">今日の気分で荒川区スポットガチャ！</h2>
-          <p class="text-sub text-sm sm:text-base mb-8">
-            「どこに行こうか迷う…」というときはボタンを押してみてください。今日のおすすめスポットと小さな楽しみ方ミッションを提案します。
-          </p>
-
-          <!-- ガチャ結果表示エリア -->
-          <div id="gacha-result-box" class="min-h-[150px] rounded-2xl border-2 border-dashed border-theme bg-sub p-6 mb-7 flex flex-col items-center justify-center transition-all">
-            <p class="text-sub text-sm">下のボタンを押してガチャを回そう！</p>
-          </div>
-
-          <button id="gacha-btn" type="button" class="px-8 py-4 rounded-2xl font-black text-white text-base shadow-md hover:opacity-90 active:scale-95 transition-all cursor-pointer" style="background: linear-gradient(135deg, var(--accent-green), var(--accent-pink));">
-            ガチャを回す！
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================
-         6. テーマ別モデルコース（タブ切り替え）
-    ========================================= -->
-    <section id="courses" class="py-16 sm:py-24 px-4 sm:px-6 border-t border-theme">
+    <section id="courses" class="py-16 sm:py-24 px-4 sm:px-6 border-t border-theme bg-sub">
       <div class="max-w-5xl mx-auto">
         <div class="text-center mb-10 reveal">
           <p class="text-xs font-bold tracking-widest uppercase text-accent-green mb-2">MODEL COURSES</p>
@@ -571,9 +334,9 @@
     </section>
 
     <!-- =========================================
-         7. オリジナル散策マップ（Leaflet.js）
+         6. オリジナル散策マップ（Leaflet.js）
     ========================================= -->
-    <section id="map-section" class="py-16 sm:py-24 px-4 sm:px-6 border-t border-theme bg-sub">
+    <section id="map-section" class="py-16 sm:py-24 px-4 sm:px-6 border-t border-theme">
       <div class="max-w-6xl mx-auto">
         <div class="mb-8 reveal">
           <p class="text-xs font-bold tracking-widest uppercase text-accent-pink mb-2">INTERACTIVE MAP</p>
@@ -1096,61 +859,7 @@
     });
 
     /* -----------------------------------------
-       9. 今日の荒川区スポット診断（ランダムガチャ）
-    ----------------------------------------- */
-    const gachaBtn = document.getElementById("gacha-btn");
-    const gachaResultBox = document.getElementById("gacha-result-box");
-    let isSpinning = false;
-
-    gachaBtn.addEventListener("click", () => {
-      if (isSpinning) return;
-      isSpinning = true;
-      gachaBtn.disabled = true;
-      gachaBtn.textContent = "抽選中...";
-
-      let ticks = 0;
-      const maxTicks = 12;
-      const interval = setInterval(() => {
-        const tempSpot = SPOTS[Math.floor(Math.random() * SPOTS.length)];
-        gachaResultBox.innerHTML = `
-          <p class="text-xs font-bold text-accent-pink mb-1">どこが出るかな…？</p>
-          <p class="text-xl sm:text-2xl font-black">${tempSpot.name}</p>
-        `;
-        ticks++;
-
-        if (ticks >= maxTicks) {
-          clearInterval(interval);
-          const chosen = SPOTS[Math.floor(Math.random() * SPOTS.length)];
-          gachaResultBox.innerHTML = `
-            <div class="gacha-pop w-full">
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-2" style="background-color: var(--accent-green-soft); color: var(--accent-green);">
-                今日のおすすめスポット決定！
-              </span>
-              <h3 class="text-2xl font-black mb-2">${chosen.name}</h3>
-              <p class="text-sm text-sub mb-4">${chosen.shortDesc}</p>
-              <div class="bg-card border border-theme rounded-xl p-3.5 mb-4 text-left">
-                <p class="text-xs font-bold text-accent-pink mb-1">今日のワンポイント楽しみ方ミッション</p>
-                <p class="text-sm font-medium">${chosen.mission}</p>
-              </div>
-              <button type="button" id="gacha-open-detail" class="text-sm font-bold text-accent-green hover:underline cursor-pointer">
-                このスポットの詳細を見る →
-              </button>
-            </div>
-          `;
-
-          document.getElementById("gacha-open-detail").addEventListener("click", () => {
-            openSpotModal(chosen.id);
-          });
-
-          isSpinning = false;
-          gachaBtn.disabled = false;
-          gachaBtn.textContent = "もう一回ガチャを回す！";
-        }
-      }, 85);
-    });
-
-    /* -----------------------------------------
-       10. テーマ別モデルコース（タブ切り替え）
+       9. テーマ別モデルコース（タブ切り替え）
     ----------------------------------------- */
     const courseTabs = document.querySelectorAll("#course-tabs .tab-btn");
     const courseContent = document.getElementById("course-content");
