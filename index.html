@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>西尾久の魅力｜齋藤松三朗</title>
-  <meta name="description" content="東京都荒川区・西尾久（1丁目〜8丁目）の魅力を紹介するガイドサイト。あらかわ遊園、都電おもいで広場、尾久八幡神社、西尾久の銭湯、小台の商店街、隅田川テラスを案内します。">
+  <meta name="description" content="東京都荒川区・西尾久（1丁目〜8丁目）の魅力を紹介するガイドサイト。あらかわ遊園、都電おもいで広場、尾久八幡神社、西尾久の銭湯、暖かい町・西尾久、隅田川テラスを案内します。">
 
   <!-- SNS共有用 OGPメタタグ -->
   <meta property="og:title" content="西尾久の魅力｜都電と水辺が寄り添う、やさしい時間">
-  <meta property="og:description" content="あらかわ遊園や都電おもいで広場、尾久八幡神社、西尾久の銭湯や商店街まで、荒川区・西尾久の魅力を紹介。">
+  <meta property="og:description" content="あらかわ遊園や都電おもいで広場、尾久八幡神社、西尾久の銭湯や穏やかな街並みまで、荒川区・西尾久の魅力を紹介。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://matsunosuke001.github.io/matusabu/">
   <meta property="og:image" content="https://matsunosuke001.github.io/matusabu/images/ogp.webp">
@@ -308,15 +308,6 @@
         90deg,
         var(--border-color) 0px,
         var(--border-color) 4px,
-        transparent 4px,
-        transparent 12px
-      );
-      opacity: 0.8;
-    }
-
-    .tram-progress-line {
-      position: absolute;
-      inset: 0 auto 0 0;
       width: 0%;
       background: linear-gradient(90deg, var(--accent-green-soft), var(--accent-pink-soft));
       border-right: 2px solid var(--accent-pink);
@@ -1490,10 +1481,10 @@
           </svg>`
       },
       {
-{
         id: "warm-town",
         name: "暖かい町・西尾久",
         station: "西尾久エリア全域（都電荒川線沿線ほか）",
+        address: "東京都荒川区西尾久1丁目〜8丁目",
         shortDesc: "すれ違う人の笑顔や商店街の活気に、ほっと心がほどける下町の暮らし。<br>どこか懐かしく、帰ってきたくなる温もりが息づいています。",
         description: "西尾久の一番の魅力は、そこに暮らす人々の距離の近さと優しさです。<br>路地裏の鉢植え、子どもたちを見守る地域の目など、都心にいることを忘れるような穏やかな時間が流れています。<br>歩いているだけで自然と気持ちがほぐれる、人の体温を感じる町です。",
         points: [
@@ -1627,7 +1618,7 @@
         { title: "都電おもいで広場", sub: "ARAKAWA SHAKO-MAE", gradient: "linear-gradient(135deg, #d84b7e, #f06292)" },
         { title: "尾久八幡神社", sub: "MIYANOMAE / 1312", gradient: "linear-gradient(135deg, #c62828, #ef5350)" },
         { title: "西尾久の銭湯", sub: "NISHIOGU SENTO", gradient: "linear-gradient(135deg, #e65100, #ffb74d)" },
-        { title: "小台本銀座商店街", sub: "ODAI SHOPPING STREET", gradient: "linear-gradient(135deg, #3949ab, #7986cb)" },
+        { title: "暖かい町・西尾久", sub: "WARM NEIGHBORHOOD", gradient: "linear-gradient(135deg, #3949ab, #7986cb)" },
         { title: "隅田川テラス", sub: "SUMIDA RIVERSIDE", gradient: "linear-gradient(135deg, #0277bd, #4fc3f7)" }
       ];
 
@@ -1738,9 +1729,19 @@
       if (modalTitle) modalTitle.textContent = spot.name;
       if (modalDesc) modalDesc.innerHTML = spot.description;
       if (modalPoints) modalPoints.innerHTML = spot.points.map(p => `<li>${p}</li>`).join("");
-      if (modalHours) modalHours.textContent = spot.hours;
-      if (modalClosed) modalClosed.textContent = spot.closed;
-      if (modalFee) modalFee.textContent = spot.fee;
+
+      const infoGrid = document.querySelector(".modal-info-grid");
+      if (infoGrid) {
+        if (spot.hours || spot.closed || spot.fee) {
+          infoGrid.classList.remove("hidden");
+          if (modalHours) modalHours.textContent = spot.hours || "—";
+          if (modalClosed) modalClosed.textContent = spot.closed || "—";
+          if (modalFee) modalFee.textContent = spot.fee || "—";
+        } else {
+          infoGrid.classList.add("hidden");
+        }
+      }
+
       if (modalTip) modalTip.innerHTML = spot.tip;
       if (modalGmapLink) {
         modalGmapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name + " " + spot.address)}`;
@@ -1801,4 +1802,12 @@
     });
   </script>
 </body>
-</html>
+</html>        transparent 4px,
+        transparent 12px
+      );
+      opacity: 0.8;
+    }
+
+    .tram-progress-line {
+      position: absolute;
+      inset; 0 auto 0 0;
