@@ -308,6 +308,15 @@
         90deg,
         var(--border-color) 0px,
         var(--border-color) 4px,
+        transparent 4px,
+        transparent 12px
+      );
+      opacity: 0.8;
+    }
+
+    .tram-progress-line {
+      position: absolute;
+      inset: 0 auto 0 0;
       width: 0%;
       background: linear-gradient(90deg, var(--accent-green-soft), var(--accent-pink-soft));
       border-right: 2px solid var(--accent-pink);
@@ -326,7 +335,7 @@
     }
 
     /* =========================================
-       5. ヒーロー & シームレス横スライド背景
+       5. ヒーロー & シームレス自動横スライド背景
     ========================================= */
     .hero {
       position: relative;
@@ -586,23 +595,26 @@
     }
 
     /* =========================================
-       7. 西尾久のスポット（均等3列×2行グリッド）
+       7. 西尾久のスポット（Bento UI グリッド）
     ========================================= */
-    .spots-grid {
+    .bento-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 24px;
     }
 
     @media (min-width: 768px) {
-      .spots-grid {
+      .bento-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (min-width: 1024px) {
-      .spots-grid {
+      .bento-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .bento-span-2 {
+        grid-column: span 2 / span 2;
       }
     }
 
@@ -1204,7 +1216,7 @@
     </section>
 
     <!-- =========================================
-         4. 西尾久のスポット (#spots：均等3列×2行グリッド)
+         4. 西尾久のスポット (#spots：Bento UI グリッド)
     ========================================= -->
     <section id="spots" class="section">
       <div class="container">
@@ -1217,7 +1229,7 @@
           </p>
         </div>
 
-        <div id="spots-grid" class="spots-grid"></div>
+        <div id="spots-grid" class="bento-grid"></div>
       </div>
     </section>
 
@@ -1365,7 +1377,7 @@
   ========================================= -->
   <script>
     /* -----------------------------------------
-       1. 西尾久スポットデータ定義（全6スポット・ジャンル分けなし）
+       1. 西尾久スポットデータ定義（全6スポット・Bento UI対応）
        ※ image に "images/xxx.webp" を入れると写真表示へ自動切替
     ----------------------------------------- */
     const SPOTS = [
@@ -1385,6 +1397,7 @@
         closed: "火曜（祝日の場合は翌平日）",
         fee: "入園料 大人800円ほか",
         tip: "土日祝は混雑状況によって入園制限がかかることもあります。<br>お出かけ前に公式サイトの最新情報を確認しておくと安心です。",
+        span2: true,
         image: "",
         gradient: "linear-gradient(135deg, #2e7d32 0%, #66bb6a 100%)",
         svg: `
@@ -1414,6 +1427,7 @@
         closed: "平日・年末年始",
         fee: "無料",
         tip: "開園は土日祝のみです。<br>すぐ隣の荒川車庫では、色とりどりの現役車両が並ぶ様子もフェンス越しに眺められます。",
+        span2: false,
         image: "",
         gradient: "linear-gradient(135deg, #d84b7e 0%, #f48fb1 100%)",
         svg: `
@@ -1445,6 +1459,7 @@
         closed: "無休",
         fee: "無料",
         tip: "都電の線路越しに鳥居を望む風景は西尾久ならではです。<br>御朱印をいただきたい場合は、授与所の時間に合わせて訪れるのがおすすめです。",
+        span2: false,
         image: "",
         gradient: "linear-gradient(135deg, #c62828 0%, #ef5350 100%)",
         svg: `
@@ -1472,6 +1487,7 @@
         closed: "店舗により異なる（月曜・水曜など）",
         fee: "東京都の公衆浴場統制料金（大人550円目安・サウナ別料金あり）",
         tip: "定休日は店舗ごとに異なります。<br>タオルレンタルや手ぶらセットを用意している銭湯も多いので、西尾久散策の締めくくりに気軽に立ち寄ってみてください。",
+        span2: true,
         image: "",
         gradient: "linear-gradient(135deg, #e65100 0%, #ffb74d 100%)",
         svg: `
@@ -1492,8 +1508,9 @@
           "子どもから高齢の方まで、多世代が穏やかに暮らす、都心なのに安心感のある町。"
         ],
         tip: "観光スポットだけでなく、少し脇道に入って路地裏や小さな商店街を歩いてみてください。<br>西尾久の穏やかな空気感を一番肌で感じられます。",
+        span2: false,
         image: "",
-        gradient: "linear-gradient(135deg, #e65100 0%, #ffb74d 100%)",
+        gradient: "linear-gradient(135deg, #3949ab 0%, #7986cb 100%)",
         svg: `
           <svg width="92" height="92" viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M16 52L50 24l34 28"/>
@@ -1517,6 +1534,7 @@
         closed: "無休",
         fee: "無料",
         tip: "あらかわ遊園や都電おもいで広場とセットで歩くのがおすすめです。<br>ベンチもあるので、商店街で買った飲み物を片手にひと休みできます。",
+        span2: false,
         image: "",
         gradient: "linear-gradient(135deg, #0277bd 0%, #4fc3f7 100%)",
         svg: `
@@ -1607,7 +1625,7 @@
     window.addEventListener("resize", updateTramScroll);
 
     /* -----------------------------------------
-       5. ヒーロー背景：2列シームレス横スライド生成
+       5. ヒーロー背景：2列シームレス自動横スライド生成
     ----------------------------------------- */
     function initHeroMarquee() {
       const marqueeContainer = document.getElementById("hero-marquee");
@@ -1663,29 +1681,32 @@
     }
 
     /* -----------------------------------------
-       7. スポット一覧描画（均等3列×2行・ジャンル分けなし）
+       7. スポット一覧描画（Bento UI グリッド）
     ----------------------------------------- */
     function renderSpots() {
       const spotsGrid = document.getElementById("spots-grid");
       if (!spotsGrid) return;
 
-      spotsGrid.innerHTML = SPOTS.map(spot => `
-        <article class="spot-card reveal" data-spot-id="${spot.id}" tabindex="0" role="button" aria-label="${spot.name}の詳細を見る">
-          <div class="spot-visual" style="background: ${spot.gradient};">
-            ${buildVisualHtml(spot)}
-          </div>
-          <div class="spot-body">
-            <div>
-              <h3 class="spot-name">${spot.name}</h3>
-              <p class="spot-short">${spot.shortDesc}</p>
+      spotsGrid.innerHTML = SPOTS.map(spot => {
+        const spanClass = spot.span2 ? "bento-span-2" : "";
+        return `
+          <article class="spot-card ${spanClass} reveal" data-spot-id="${spot.id}" tabindex="0" role="button" aria-label="${spot.name}の詳細を見る">
+            <div class="spot-visual" style="background: ${spot.gradient};">
+              ${buildVisualHtml(spot)}
             </div>
-            <div class="spot-footer">
-              <span class="spot-station">${spot.station}</span>
-              <span class="spot-more">詳しく見る →</span>
+            <div class="spot-body">
+              <div>
+                <h3 class="spot-name">${spot.name}</h3>
+                <p class="spot-short">${spot.shortDesc}</p>
+              </div>
+              <div class="spot-footer">
+                <span class="spot-station">${spot.station}</span>
+                <span class="spot-more">詳しく見る →</span>
+              </div>
             </div>
-          </div>
-        </article>
-      `).join("");
+          </article>
+        `;
+      }).join("");
 
       spotsGrid.querySelectorAll(".spot-card").forEach(card => {
         const open = () => openSpotModal(card.dataset.spotId);
@@ -1802,12 +1823,4 @@
     });
   </script>
 </body>
-</html>        transparent 4px,
-        transparent 12px
-      );
-      opacity: 0.8;
-    }
-
-    .tram-progress-line {
-      position: absolute;
-      inset; 0 auto 0 0;
+</html>
