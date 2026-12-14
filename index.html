@@ -613,9 +613,6 @@
       .bento-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
-      .bento-span-2 {
-        grid-column: span 2 / span 2;
-      }
     }
 
     .spot-card {
@@ -1687,10 +1684,8 @@
       const spotsGrid = document.getElementById("spots-grid");
       if (!spotsGrid) return;
 
-      spotsGrid.innerHTML = SPOTS.map(spot => {
-        const spanClass = spot.span2 ? "bento-span-2" : "";
-        return `
-          <article class="spot-card ${spanClass} reveal" data-spot-id="${spot.id}" tabindex="0" role="button" aria-label="${spot.name}の詳細を見る">
+      spotsGrid.innerHTML = SPOTS.map(spot => `
+          <article class="spot-card reveal" data-spot-id="${spot.id}" tabindex="0" role="button" aria-label="${spot.name}の詳細を見る">
             <div class="spot-visual" style="background: ${spot.gradient};">
               ${buildVisualHtml(spot)}
             </div>
@@ -1705,8 +1700,7 @@
               </div>
             </div>
           </article>
-        `;
-      }).join("");
+        `).join("");
 
       spotsGrid.querySelectorAll(".spot-card").forEach(card => {
         const open = () => openSpotModal(card.dataset.spotId);
